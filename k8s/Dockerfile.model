@@ -1,0 +1,3 @@
+FROM mlops-my-inference:local
+COPY model.onnx model.json /models/
+ENV MODEL_PATH=/models/model.onnx

@@ -1,0 +1,303 @@
+schema: '2.0'
+stages:
+  generate:
+    cmd: python -m mlops_my.data generate
+    deps:
+    - path: src/mlops_my/config.py
+      hash: md5
+      md5: d7f34aa6859dd80aa28f4d74eb145c0b
+      size: 2906
+    - path: src/mlops_my/data.py
+      hash: md5
+      md5: 4831ab96365d96c3427650833bfd355a
+      size: 6142
+    - path: src/mlops_my/utils.py
+      hash: md5
+      md5: 198f042171b1a14b95fc0755e340c899
+      size: 1506
+    - path: uv.lock
+      hash: md5
+      md5: b431e1a0be512176e38c01d1724644dd
+      size: 296037
+    params:
+      params.yaml:
+        dataset.n_features: 8
+        dataset.n_samples: 2000
+        dataset.seed: 42
+    outs:
+    - path: data/raw/synthetic.csv
+      hash: md5
+      md5: 4d95f78e4c484ed9813b76878f9fc9a2
+      size: 198757
+  prepare:
+    cmd: python -m mlops_my.data prepare
+    deps:
+    - path: data/raw/synthetic.csv
+      hash: md5
+      md5: 4d95f78e4c484ed9813b76878f9fc9a2
+      size: 198757
+    - path: src/mlops_my/config.py
+      hash: md5
+      md5: d7f34aa6859dd80aa28f4d74eb145c0b
+      size: 2906
+    - path: src/mlops_my/data.py
+      hash: md5
+      md5: 4831ab96365d96c3427650833bfd355a
+      size: 6142
+    - path: src/mlops_my/utils.py
+      hash: md5
+      md5: 198f042171b1a14b95fc0755e340c899
+      size: 1506
+    - path: uv.lock
+      hash: md5
+      md5: b431e1a0be512176e38c01d1724644dd
+      size: 296037
+    params:
+      params.yaml:
+        dataset:
+          n_samples: 2000
+          n_features: 8
+          seed: 42
+          split_seed: 42
+          test_size: 0.2
+          validation_size: 0.2
+    outs:
+    - path: data/prepared
+      hash: md5
+      md5: d73f20132bd09eff15365a32ab87ff7f.dir
+      size: 87518
+      nfiles: 2
+  train:
+    cmd: python -m mlops_my.train --no-track
+    deps:
+    - path: data/prepared
+      hash: md5
+      md5: d73f20132bd09eff15365a32ab87ff7f.dir
+      size: 87518
+      nfiles: 2
+    - path: src/mlops_my/config.py
+      hash: md5
+      md5: d7f34aa6859dd80aa28f4d74eb145c0b
+      size: 2906
+    - path: src/mlops_my/data.py
+      hash: md5
+      md5: 4831ab96365d96c3427650833bfd355a
+      size: 6142
+    - path: src/mlops_my/integrity.py
+      hash: md5
+      md5: a7ca0d5c12f40c7169a348c47c2b544d
+      size: 1875
+    - path: src/mlops_my/model.py
+      hash: md5
+      md5: ca01bc46262ee911e30dcc4b70b855e0
+      size: 2669
+    - path: src/mlops_my/train.py
+      hash: md5
+      md5: c564094c52ed42a11a82275dd93d6247
+      size: 5099
+    - path: src/mlops_my/trainer.py
+      hash: md5
+      md5: a802827810e71b02aefb0bcd9db5b2b6
+      size: 3648
+    - path: src/mlops_my/utils.py
+      hash: md5
+      md5: 198f042171b1a14b95fc0755e340c899
+      size: 1506
+    - path: uv.lock
+      hash: md5
+      md5: b431e1a0be512176e38c01d1724644dd
+      size: 296037
+    params:
+      params.yaml:
+        train:
+          epochs: 25
+          batch_size: 32
+          learning_rate: 0.01
+          hidden_size: 32
+          dropout: 0.1
+          seed: 42
+    outs:
+    - path: artifacts/train/history.json
+      hash: md5
+      md5: ee9efe737d4e723631a27084cc87a660
+      size: 3876
+    - path: artifacts/train/learning-curves.png
+      hash: md5
+      md5: e457647a3ae4d375705c587ea9a1bdf3
+      size: 46884
+    - path: artifacts/train/metrics.json
+      hash: md5
+      md5: ee223d87051b5943cdc31b38ff45a0ff
+      size: 184
+    - path: artifacts/train/model.pt
+      hash: md5
+      md5: 12c43aeb78ae27fdc02c2d04b9724ae2
+      size: 5053
+    - path: artifacts/train/run.json
+      hash: md5
+      md5: 7cbbf4ba58410010bfc04813755a7844
+      size: 907
+  profile:
+    cmd: python -m mlops_my.profile
+    deps:
+    - path: artifacts/train/model.pt
+      hash: md5
+      md5: 12c43aeb78ae27fdc02c2d04b9724ae2
+      size: 5053
+    - path: data/prepared
+      hash: md5
+      md5: d73f20132bd09eff15365a32ab87ff7f.dir
+      size: 87518
+      nfiles: 2
+    - path: src/mlops_my/config.py
+      hash: md5
+      md5: d7f34aa6859dd80aa28f4d74eb145c0b
+      size: 2906
+    - path: src/mlops_my/integrity.py
+      hash: md5
+      md5: a7ca0d5c12f40c7169a348c47c2b544d
+      size: 1875
+    - path: src/mlops_my/model.py
+      hash: md5
+      md5: ca01bc46262ee911e30dcc4b70b855e0
+      size: 2669
+    - path: src/mlops_my/profile.py
+      hash: md5
+      md5: f894b2602909491fac8dbf6f10012cff
+      size: 2049
+    - path: src/mlops_my/utils.py
+      hash: md5
+      md5: 198f042171b1a14b95fc0755e340c899
+      size: 1506
+    - path: uv.lock
+      hash: md5
+      md5: b431e1a0be512176e38c01d1724644dd
+      size: 296037
+    outs:
+    - path: artifacts/profile/metrics.json
+      hash: md5
+      md5: 3aae6a1e78dd27759cef0fc15b380859
+      size: 120
+    - path: artifacts/profile/trace.json
+      hash: md5
+      md5: ecb57f91847e16509a47a1a48d38dad5
+      size: 11832
+  export:
+    cmd: python -m mlops_my.export --version dvc --output artifacts/dvc-export
+    deps:
+    - path: artifacts/train/model.pt
+      hash: md5
+      md5: 12c43aeb78ae27fdc02c2d04b9724ae2
+      size: 5053
+    - path: data/prepared
+      hash: md5
+      md5: d73f20132bd09eff15365a32ab87ff7f.dir
+      size: 87518
+      nfiles: 2
+    - path: src/mlops_my/bundle.py
+      hash: md5
+      md5: d52e3ddc5a2a813ac2c98e43d66e0f35
+      size: 4458
+    - path: src/mlops_my/config.py
+      hash: md5
+      md5: d7f34aa6859dd80aa28f4d74eb145c0b
+      size: 2906
+    - path: src/mlops_my/export.py
+      hash: md5
+      md5: 844cf594c048a70ea26f4a5c7bb4b549
+      size: 3093
+    - path: src/mlops_my/integrity.py
+      hash: md5
+      md5: a7ca0d5c12f40c7169a348c47c2b544d
+      size: 1875
+    - path: src/mlops_my/model.py
+      hash: md5
+      md5: ca01bc46262ee911e30dcc4b70b855e0
+      size: 2669
+    - path: src/mlops_my/runtime.py
+      hash: md5
+      md5: f347a587952861359ad089a73a00742c
+      size: 1754
+    - path: src/mlops_my/utils.py
+      hash: md5
+      md5: 198f042171b1a14b95fc0755e340c899
+      size: 1506
+    - path: uv.lock
+      hash: md5
+      md5: b431e1a0be512176e38c01d1724644dd
+      size: 296037
+    outs:
+    - path: artifacts/dvc-export
+      hash: md5
+      md5: acedd1d85648f2d57f0eec63c0f4fc94.dir
+      size: 3281
+      nfiles: 3
+  track:
+    cmd: python -m mlops_my.publication --export-dir artifacts/dvc-export
+    deps:
+    - path: artifacts/dvc-export
+      hash: md5
+      md5: acedd1d85648f2d57f0eec63c0f4fc94.dir
+      size: 3281
+      nfiles: 3
+    - path: artifacts/train/history.json
+      hash: md5
+      md5: ee9efe737d4e723631a27084cc87a660
+      size: 3876
+    - path: artifacts/train/learning-curves.png
+      hash: md5
+      md5: e457647a3ae4d375705c587ea9a1bdf3
+      size: 46884
+    - path: artifacts/train/metrics.json
+      hash: md5
+      md5: ee223d87051b5943cdc31b38ff45a0ff
+      size: 184
+    - path: artifacts/train/model.pt
+      hash: md5
+      md5: 12c43aeb78ae27fdc02c2d04b9724ae2
+      size: 5053
+    - path: artifacts/train/run.json
+      hash: md5
+      md5: 7cbbf4ba58410010bfc04813755a7844
+      size: 907
+    - path: data/prepared
+      hash: md5
+      md5: d73f20132bd09eff15365a32ab87ff7f.dir
+      size: 87518
+      nfiles: 2
+    - path: src/mlops_my/bundle.py
+      hash: md5
+      md5: d52e3ddc5a2a813ac2c98e43d66e0f35
+      size: 4458
+    - path: src/mlops_my/config.py
+      hash: md5
+      md5: d7f34aa6859dd80aa28f4d74eb145c0b
+      size: 2906
+    - path: src/mlops_my/integrity.py
+      hash: md5
+      md5: a7ca0d5c12f40c7169a348c47c2b544d
+      size: 1875
+    - path: src/mlops_my/model.py
+      hash: md5
+      md5: ca01bc46262ee911e30dcc4b70b855e0
+      size: 2669
+    - path: src/mlops_my/publication.py
+      hash: md5
+      md5: 8619685d06755b2e0fb556e26929c842
+      size: 8064
+    - path: src/mlops_my/tracking.py
+      hash: md5
+      md5: 945ae66fe009b5ef72a23fec4e4ec26a
+      size: 2864
+    - path: src/mlops_my/utils.py
+      hash: md5
+      md5: 198f042171b1a14b95fc0755e340c899
+      size: 1506
+    - path: uv.lock
+      hash: md5
+      md5: b431e1a0be512176e38c01d1724644dd
+      size: 296037
+    params:
+      params.yaml:
+        tracking:
+          experiment: synthetic-classifier

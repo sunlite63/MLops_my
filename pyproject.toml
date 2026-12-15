@@ -1,65 +1,71 @@
 [project]
-name = "mlops-assignment"
-version = "1.0.0"
-description = "Решение домашних заданий по MLOps: окружение, версионирование, тесты и трекинг."
+name = "mlops-my"
+version = "2.0.0"
+description = "Воспроизводимый MLOps-проект: PyTorch, DVC, MLflow, ONNX и API"
 readme = "README.md"
-requires-python = ">=3.11"
-dependencies = [
-    "torch>=2.15.0",
-    "pytorch-lightning>=2.6.6",
-    "mlflow>=3.17.2",
-    "dvc>=3.67.1",
-    "numpy>=2.5.4",
-]
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy>=2.0,<3", "pyyaml>=6,<7", "scikit-learn>=1.6,<2", "torch>=2.6,<3"]
 
 [build-system]
-requires = ["setuptools>=68.0"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
 
-[tool.setuptools.packages.find]
-where = ["src"]
-
-[project.optional-dependencies]
+[dependency-groups]
+serve = ["fastapi>=0.115,<1", "numpy>=2.0,<3", "onnxruntime>=1.20,<2", "uvicorn>=0.30,<1"]
+train-container = ["matplotlib>=3.9,<4", "mlflow>=3,<4", "onnx>=1.17,<2", "onnxruntime>=1.20,<2"]
+lightning = ["pytorch-lightning>=2.5,<3"]
 dev = [
-    "ruff>=0.17.3",
-    "ty>=0.0.96",
-    "pytest>=9.2.0",
-    "pytest-cov>=7.1.0",
-    "hypothesis>=6.170.14",
+    { include-group = "serve" },
+    { include-group = "train-container" },
+    { include-group = "lightning" },
+    "dvc>=3.60,<4",
+    "httpx>=0.27,<1",
+    "hypothesis>=6.120,<7",
+    "pytest>=8,<10",
+    "pytest-cov>=7.1,<8",
+    "ruff>=0.14,<1",
+    "ty>=0.0.1,<1",
 ]
 
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+url = "https://pypi.org/simple"
+default = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.ruff]
-line-length = 100  # Чуть более длинные строки, чем в оригинале
-target-version = "py311"
+target-version = "py312"
+line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "W"]  # Добавил W (warnings)
-ignore = ["E501"]  # Игнорируем длину строк в докстрингах
+select = ["E", "F", "I", "UP", "B"]
 
 [tool.ty.environment]
-python-version = "3.11"
-
-[tool.ty.rules]
-invalid-argument-type = "error"
-invalid-assignment = "error"
-invalid-return-type = "error"
-invalid-mutable-override = "ignore" # Игнорируем известную проблему с forward() в PyTorch
+python-version = "3.12"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
-    "unit: базовые модульные тесты",
-    "property: property-based тесты (hypothesis)",
-    "smoke: быстрые проверки на адекватность (loss конечен, градиенты есть)",
-    "overfit: проверка переобучения на одном батче",
-    "e2e: сквозные тесты пайплайна",
+    "unit: отдельные функции",
+    "property: свойства на сгенерированных входах",
+    "metamorphic: инварианты при преобразовании данных",
+    "integration: взаимодействие модулей",
+    "smoke: быстрые проверки CLI и API",
+    "overfit: переобучение на одном батче",
+    "e2e: полный локальный ML-процесс",
 ]
 
 [tool.coverage.run]
-omit = [
-    "src/generate_data.py",
-    "src/process_data.py",
-    "src/train.py",
-    "src/train_autolog.py",
-    "src/__init__.py",
-]
+source = ["src/mlops_my"]
+patch = ["subprocess"]
+omit = ["*/artifacts/code/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90

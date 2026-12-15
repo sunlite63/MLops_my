@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-15",
+  "revision": "second audit: four additional findings fixed",
+  "environment": {
+    "os": "Linux",
+    "python": "3.12.16",
+    "device": "CPU",
+    "versions": {
+      "torch": "2.15.0+cpu",
+      "numpy": "2.5.5",
+      "mlflow": "3.18.1",
+      "dvc": "3.67.1",
+      "onnx": "1.23.2",
+      "onnxruntime": "1.32.0",
+      "fastapi": "0.168.0",
+      "pytorch-lightning": "2.6.6",
+      "pytest": "9.2.0",
+      "ruff": "0.17.1",
+      "ty": "0.0.89"
+    }
+  },
+  "python_tests": {
+    "passed": 88,
+    "failed": 0,
+    "line_coverage_percent": 91.8423464711274,
+    "coverage_threshold": 90
+  },
+  "fixes": [
+    {
+      "problem": "DVC cache restored no MLflow runs",
+      "solution": "pure training plus idempotent always-changed publication stage",
+      "test": "tests/test_publication.py::test_cached_training_republished_to_new_backend_without_training"
+    },
+    {
+      "problem": "CPU torch missing from model dependency index",
+      "solution": "official CPU index, platform markers and explicit versions",
+      "test": "clean requirements-only environment: manual CLEAN_ENV_OK"
+    },
+    {
+      "problem": "Lightning model depended on source checkout",
+      "solution": "embedded code_paths and explicit Lightning runtime dependencies",
+      "test": "clean requirements-only environment: lightning CLEAN_ENV_OK"
+    },
+    {
+      "problem": "modified NPZ accepted with stale metadata",
+      "solution": "prepared_sha256 validated before training/publication/export/evaluation",
+      "test": "tests/test_integrity.py and test_evaluation_rejects_modified_test_labels"
+    },
+    {
+      "problem": "champion changed before validation",
+      "solution": "verify candidates first; rollback alias and local files after commit failure",
+      "test": "tests/test_registry_failures.py"
+    },
+    {
+      "problem": "publication could mix model and metadata",
+      "solution": "immutable releases and atomic current.json; serving independent of DVC build cache",
+      "test": "tests/test_bundle.py and test_cli_publishes_cache_to_independent_serving_directory"
+    }
+  ],
+  "experiments": [
+    {
+      "name": "short",
+      "best_val_accuracy": 0.85,
+      "best_val_loss": 0.4986336421966553,
+      "best_epoch": 4,
+      "train_loss_first": 0.6649649357795715,
+      "train_loss_last": 0.4923105891545614
+    },
+    {
+      "name": "baseline",
+      "best_val_accuracy": 1.0,
+      "best_val_loss": 0.024623537608422338,
+      "best_epoch": 9,
+      "train_loss_first": 0.1114296688636144,
+      "train_loss_last": 0.01114746106012414
+    },
+    {
+      "name": "fast",
+      "best_val_accuracy": 0.995,
+      "best_val_loss": 0.010147775714763156,
+      "best_epoch": 32,
+      "train_loss_first": 0.07434656322002411,
+      "train_loss_last": 0.019253199823821586
+    }
+  ],
+  "selected_test_metrics": {
+    "test_accuracy": 0.9925,
+    "test_loss": 0.019238026629120556,
+    "test_samples": 400,
+    "run_id": "320c04eef7d94ff3a4def23c7c74db3d",
+    "training_id": "336a65d97b944572a2ad8a3cd4afcbda",
+    "model_sha256": "462779f394dcb154edf01fbe3779e2722111a6f96010859fbe7b5b3e58dcf82a"
+  },
+  "onnx_parity": {
+    "1": 1.9073486328125e-06,
+    "4": 3.814697265625e-06,
+    "400": 0.0
+  },
+  "portability": {
+    "requirements_installed_into_clean_venv": true,
+    "source_checkout_installed": false,
+    "manual_model": "loaded and predicted",
+    "lightning_model": "loaded and predicted"
+  },
+  "dvc": {
+    "cached_experiments_and_idempotent_publication": "passed",
+    "remote_current_model_push_pull": "passed",
+    "empty_backend_recovery": {
+      "cached_experiments": 3,
+      "retraining": false,
+      "registry": "passed",
+      "idempotent_publication": true,
+      "run_ids": [
+        "818baee915b644718b0cece27ce4962a",
+        "ea36ce77d93b4f76bfb8e079ca2323df",
+        "db1e45c762e24884996377100986f2f2"
+      ],
+      "serving_pointer": true,
+      "cache_transfer": "complete local DVC cache; active model also tested with remote push/pull"
+    },
+    "serving_is_independent_of_cached_export": true
+  },
+  "airflow": {
+    "version": "2.11.0",
+    "mode": "local airflow dags test, SQLite and separate ML interpreter",
+    "dag_state": "success",
+    "tasks": [
+      {
+        "task_id": "check_http_api",
+        "state": "success"
+      },
+      {
+        "task_id": "evaluate_test",
+        "state": "success"
+      },
+      {
+        "task_id": "export_onnx",
+        "state": "success"
+      },
+      {
+        "task_id": "generate",
+        "state": "success"
+      },
+      {
+        "task_id": "prepare",
+        "state": "success"
+      },
+      {
+        "task_id": "profile_cpu",
+        "state": "success"
+      },
+      {
+        "task_id": "select_champion",
+        "state": "success"
+      },
+      {
+        "task_id": "train_baseline",
+        "state": "success"
+      },
+      {
+        "task_id": "train_fast",
+        "state": "success"
+      },
+      {
+        "task_id": "train_short",
+        "state": "success"
+      }
+    ]
+  },
+  "static_validation": {
+    "compose": "passed",
+    "compose_dev_overlay": "passed",
+    "airflow_compose": "passed",
+    "kubernetes": {
+      "strict_valid_resources": 12,
+      "invalid": 0,
+      "errors": 0
+    }
+  },
+  "runtime_checks": {
+    "actual_http_api": "passed",
+    "actual_http_tracking_server": "passed",
+    "onnx_only_serve_environment": "passed"
+  },
+  "not_run": [
+    "Docker image builds",
+    "Docker Compose runtime",
+    "PostgreSQL container runtime",
+    "Airflow container runtime",
+    "kind/Kubernetes runtime",
+    "remote GitHub Actions"
+  ],
+  "limitation": "Docker daemon is unavailable. Actual container tests are provided by scripts/verify.py --containers / --airflow, scripts/kind_demo.py and optional CI jobs.",
+  "second_audit_fixes": [
+    {
+      "id": "A1",
+      "solution": "verify actual checkpoint metadata/weights and load MLflow model; validate predictions before reusing or finishing publication; rebuild without fitting; exclude invalid publications from ranking",
+      "test": "test_damaged_publication_is_rebuilt_without_training",
+      "cases": 6
+    },
+    {
+      "id": "A2",
+      "solution": "verify staging hashes and metadata before switching pointer; reject source changes and preserve active release",
+      "test": "test_changed_source_during_copy_preserves_active_release",
+      "cases": 3
+    },
+    {
+      "id": "A3",
+      "solution": "paginate run and model-version searches",
+      "test": "tests/test_tracking.py",
+      "cases": 3,
+      "actual_finished_runs": 1001
+    },
+    {
+      "id": "A4",
+      "solution": "validate HTTP feature width against ONNX input rather than a conflicting static limit",
+      "test": "test_wide_model_trains_exports_and_accepts_matching_http_input",
+      "cases": 2,
+      "widths": [
+        1024,
+        1025
+      ]
+    }
+  ],
+  "current_verification": {
+    "date": "2026-12-15",
+    "script": "scripts/verify.py",
+    "status": "passed",
+    "fresh_default_demo_without_git": "passed; source copy, existing locked Python environment",
+    "actual_http_tracking_server": "passed",
+    "isolated_serve_runtime": "passed; no torch/mlflow/sklearn/matplotlib/onnx installed",
+    "isolated_serve_http": "passed",
+    "dvc": "changed export rebuilt; pure training reused; MLflow model and checkpoint validated; HTTP smoke passed",
+    "historical_checks_not_repeated": [
+      "full DVC remote/cache transfer",
+      "MLflow requirements installed into a separate clean venv",
+      "native Airflow SQLite dags test",
+      "Compose config and Kubernetes schemas"
+    ],
+    "historical_checks_date": "2026-12-14"
+  }
+}

@@ -218,3 +218,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated ML artifacts and local tools
+artifacts/
+data/raw/
+data/prepared/
+.ty_cache/
+.env.*
+*.pem
+*.key
+coverage.json
+validation-local.json
+.venv-serve/

@@ -1,0 +1,16 @@
+.git
+.dvc
+.venv
+.pytest_cache
+.ruff_cache
+.ty_cache
+.hypothesis
+**/__pycache__
+**/*.pyc
+.coverage*
+.env*
+artifacts
+data
+tests
+reports
+*.zip

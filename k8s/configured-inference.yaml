@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: classifier
+  namespace: mlops-config
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: classifier-config
+  template:
+    metadata:
+      labels:
+        app: classifier-config
+    spec:
+      initContainers:
+        - name: seed-model
+          image: mlops-my-model:v2
+          imagePullPolicy: Never
+          securityContext:
+            runAsUser: 0
+          command:
+            - python
+            - -c
+            - |
+              from pathlib import Path
+              from mlops_my.bundle import publish_bundle, resolve_model_path
+              from mlops_my.runtime import load_metadata
+              target = Path('/persistent')
+              if (target/'current.json').exists():
+                  model = resolve_model_path(target/'current.json')
+                  load_metadata(model, model.with_suffix('.json'))
+                  print('Using existing persistent model')
+              else:
+                  source = target if (target/'model.onnx').exists() else Path('/models')
+                  publish_bundle(source, target)
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: model
+              mountPath: /persistent
+      containers:
+        - name: inference
+          image: mlops-my-inference:local
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef:
+                name: classifier-settings
+          env:
+            - name: MODEL_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: classifier-api
+                  key: key
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: model
+              mountPath: /models
+              readOnly: true
+      volumes:
+        - name: model
+          persistentVolumeClaim:
+            claimName: classifier-model
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: classifier
+  namespace: mlops-config
+spec:
+  selector:
+    app: classifier-config
+  ports:
+    - port: 80
+      targetPort: http

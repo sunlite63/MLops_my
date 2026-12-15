@@ -1,0 +1,100 @@
+stages:
+  generate:
+    cmd: python -m mlops_my.data generate
+    deps:
+      - src/mlops_my/data.py
+      - src/mlops_my/config.py
+      - src/mlops_my/utils.py
+      - uv.lock
+    params:
+      - dataset.n_samples
+      - dataset.n_features
+      - dataset.seed
+    outs:
+      - data/raw/synthetic.csv
+  prepare:
+    cmd: python -m mlops_my.data prepare
+    deps:
+      - data/raw/synthetic.csv
+      - src/mlops_my/data.py
+      - src/mlops_my/config.py
+      - src/mlops_my/utils.py
+      - uv.lock
+    params:
+      - dataset
+    outs:
+      - data/prepared
+  train:
+    cmd: python -m mlops_my.train --no-track
+    deps:
+      - data/prepared
+      - src/mlops_my/train.py
+      - src/mlops_my/trainer.py
+      - src/mlops_my/model.py
+      - src/mlops_my/data.py
+      - src/mlops_my/config.py
+      - src/mlops_my/integrity.py
+      - src/mlops_my/utils.py
+      - uv.lock
+    params:
+      - train
+    outs:
+      - artifacts/train/model.pt
+      - artifacts/train/history.json
+      - artifacts/train/learning-curves.png
+      - artifacts/train/run.json
+    metrics:
+      - artifacts/train/metrics.json:
+          cache: true
+  profile:
+    cmd: python -m mlops_my.profile
+    deps:
+      - artifacts/train/model.pt
+      - data/prepared
+      - src/mlops_my/profile.py
+      - src/mlops_my/model.py
+      - src/mlops_my/config.py
+      - src/mlops_my/utils.py
+      - src/mlops_my/integrity.py
+      - uv.lock
+    outs:
+      - artifacts/profile/trace.json
+    metrics:
+      - artifacts/profile/metrics.json:
+          cache: true
+  export:
+    cmd: python -m mlops_my.export --version dvc --output artifacts/dvc-export
+    deps:
+      - artifacts/train/model.pt
+      - data/prepared
+      - src/mlops_my/export.py
+      - src/mlops_my/model.py
+      - src/mlops_my/runtime.py
+      - src/mlops_my/bundle.py
+      - src/mlops_my/integrity.py
+      - src/mlops_my/config.py
+      - src/mlops_my/utils.py
+      - uv.lock
+    outs:
+      - artifacts/dvc-export
+  track:
+    cmd: python -m mlops_my.publication --export-dir artifacts/dvc-export
+    always_changed: true
+    deps:
+      - artifacts/train/model.pt
+      - artifacts/train/run.json
+      - artifacts/train/history.json
+      - artifacts/train/metrics.json
+      - artifacts/train/learning-curves.png
+      - data/prepared
+      - artifacts/dvc-export
+      - src/mlops_my/publication.py
+      - src/mlops_my/bundle.py
+      - src/mlops_my/tracking.py
+      - src/mlops_my/model.py
+      - src/mlops_my/utils.py
+      - src/mlops_my/config.py
+      - src/mlops_my/integrity.py
+      - uv.lock
+    params:
+      - tracking

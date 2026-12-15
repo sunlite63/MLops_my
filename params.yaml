@@ -1,0 +1,16 @@
+dataset:
+  n_samples: 2000
+  n_features: 8
+  seed: 42
+  split_seed: 42
+  test_size: 0.2
+  validation_size: 0.2
+train:
+  epochs: 25
+  batch_size: 32
+  learning_rate: 0.01
+  hidden_size: 32
+  dropout: 0.1
+  seed: 42
+tracking:
+  experiment: synthetic-classifier
